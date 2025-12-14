@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css"
+    />
+  </head>
+  <body>
+    <header class="bg-success text-white p-4 shadow position-relative animate__animated animate__fadeInDown">
+      <div class="container">
+        <h1 class="text-center">Login</h1>
+        <nav class="d-flex justify-content-center mt-3">
+          <a class="text-white mx-3 text-decoration-none" href="index.html">Home</a>
+          <a class="text-white mx-3 text-decoration-none" href="booking.html">Book a Bike</a>
+          <a class="text-white mx-3 text-decoration-none" href="profile.html">Profile</a>
+          <a class="text-white mx-3 text-decoration-none" href="login.html">Login</a>
+          <a class="text-white mx-3 text-decoration-none" href="register.html">Register</a>
+          <a class="text-white mx-3 text-decoration-none" href="admin-login.html">Admin</a>
+          <a class="text-white mx-3 text-decoration-none" href="about.html">About</a>
+        </nav>
+        <!-- Notification Indicator -->
+        <div class="notification-container">
+          <a href="notifications.html" class="notification-link">
+            <i class="bi bi-bell"></i>
+            <span id="notificationCount" class="notification-badge">0</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container mt-5 animate__animated animate__fadeInUp">
+      <form id="loginForm">
+        <div class="mb-3">
+          <label for="email" class="form-label">Email</label>
+          <input type="email" id="email" class="form-control" required />
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <input type="password" id="password" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Login</button>
+      </form>
+    </main>
+
+    <footer class="bg-light text-center p-3 mt-5 shadow animate__animated animate__fadeIn">
+      <p class="mb-0">© 2025 EcoRide Bicycle Rentals. All rights reserved.</p>
+    </footer>
+
+    <script>
+      document.getElementById("loginForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+
+        fetch("http://localhost:3000/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        })
+          .then((res) => {
+            if (!res.ok) throw new Error("Invalid credentials");
+            return res.json();
+          })
+          .then((data) => {
+            alert("Login successful!");
+            window.location.href = "profile.html";
+          })
+          .catch((error) => {
+            console.error("Error logging in:", error);
+            alert("Invalid email or password.");
+          });
+      });
+
+      // Notification Count Script
+      const notificationCountElement = document.getElementById("notificationCount");
+
+      fetch("http://localhost:3000/api/notifications/count")
+        .then((res) => {
+          if (!res.ok) throw new Error("Failed to fetch notification count.");
+          return res.json();
+        })
+        .then((data) => {
+          notificationCountElement.textContent = data.count || 0;
+        })
+        .catch((error) => {
+          console.error("Error fetching notification count:", error);
+          notificationCountElement.textContent = 0;
+        });
+    </script>
+  </body>
+</html>
